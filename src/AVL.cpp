@@ -96,6 +96,9 @@ void inorderAVL(AVLNode* root) {
         inorderAVL(root->left);
         cout << "ISBN: " << root->data.isbn
             << " | Ten: " << root->data.title
+            << " | Tac gia: " << root->data.author
+            << " | The loai: " << root->data.genre
+            << " | Nam XB: " << root->data.year
             << " | So luong: " << root->data.available << "/" << root->data.quantity << "\n";
         inorderAVL(root->right);
     }
@@ -111,7 +114,6 @@ AVLNode* minValueNode(AVLNode* node) {
 
 // Hàm xóa một cuốn sách khỏi cây AVL dựa vào ISBN
 AVLNode* deleteAVL(AVLNode* root, const char* isbn) {
-    // 1. Thực hiện xóa chuẩn của BST
     if (root == nullptr) return root;
 
     int cmp = strcmp(isbn, root->data.isbn);
@@ -120,54 +122,40 @@ AVLNode* deleteAVL(AVLNode* root, const char* isbn) {
     else if (cmp > 0)
         root->right = deleteAVL(root->right, isbn);
     else {
-        // Node có 1 con hoặc không có con nào
         if ((root->left == nullptr) || (root->right == nullptr)) {
             AVLNode* temp = root->left ? root->left : root->right;
 
-            // Trường hợp không có con
             if (temp == nullptr) {
                 temp = root;
                 root = nullptr;
             }
-            else // Trường hợp có 1 con
-                *root = *temp; // Sao chép dữ liệu của con lên node hiện tại
+            else
+                *root = *temp;
             delete temp;
         }
         else {
-            // Node có 2 con: Lấy phần tử nhỏ nhất ở cây con bên phải (inorder successor)
             AVLNode* temp = minValueNode(root->right);
-
-            // Copy dữ liệu sang node hiện tại
             root->data = temp->data;
-
-            // Xóa node thế chỗ đó đi
             root->right = deleteAVL(root->right, temp->data.isbn);
         }
     }
 
     if (root == nullptr) return root;
 
-    // 2. Cập nhật lại chiều cao của node hiện tại
     root->height = 1 + max(height(root->left), height(root->right));
-
-    // 3. Kiểm tra độ cân bằng và xoay cân bằng lại cây
     int balance = getBalance(root);
 
-    // Left Left Case
     if (balance > 1 && getBalance(root->left) >= 0)
         return rightRotate(root);
 
-    // Left Right Case
     if (balance > 1 && getBalance(root->left) < 0) {
         root->left = leftRotate(root->left);
         return rightRotate(root);
     }
 
-    // Right Right Case
     if (balance < -1 && getBalance(root->right) <= 0)
         return leftRotate(root);
 
-    // Right Left Case
     if (balance < -1 && getBalance(root->right) > 0) {
         root->right = rightRotate(root->right);
         return leftRotate(root);
@@ -176,6 +164,12 @@ AVLNode* deleteAVL(AVLNode* root, const char* isbn) {
     return root;
 }
 
+void freeAVL(AVLNode* root) {
+    if (root == nullptr) return;
+    freeAVL(root->left);
+    freeAVL(root->right);
+    delete root;
+}
 
 // Lưu cây AVL xuống file nhị phân (Duyệt tiền thứ tự Pre-order)
 void saveAVLToFile(AVLNode* root, std::ofstream& outFile) {
@@ -188,11 +182,177 @@ void saveAVLToFile(AVLNode* root, std::ofstream& outFile) {
 // Đọc cây AVL từ file nhị phân khi khởi động
 AVLNode* loadAVLFromFile(const std::string& filename, AVLNode* root) {
     std::ifstream inFile(filename, std::ios::binary);
-    if (!inFile) return root; // Nếu chưa có file thì bỏ qua
+    if (!inFile) return root;
     Book b;
     while (inFile.read(reinterpret_cast<char*>(&b), sizeof(Book))) {
         root = insertAVL(root, b);
     }
     inFile.close();
     return root;
+}
+
+AVLNode* findBookNode(AVLNode* root, const char* isbn) {
+    if (root == nullptr) return nullptr;
+
+    int cmp = strcmp(isbn, root->data.isbn);
+    if (cmp == 0) return root;
+    if (cmp < 0) return findBookNode(root->left, isbn);
+    return findBookNode(root->right, isbn);
+}
+
+// Hàm đọc chuỗi an toàn tránh tràn bộ đệm khi nhập quá dài
+static void docChuoiAVL(char s[], int maxLen) {
+    cin.getline(s, maxLen);
+    if (cin.fail() && !cin.eof()) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+    }
+}
+
+bool editBookAVL(AVLNode*& root, const char* targetIsbn, char outNewIsbn[16]) {
+    outNewIsbn[0] = '\0';
+    AVLNode* target = findBookNode(root, targetIsbn);
+    if (target == nullptr) {
+        cout << "==> Khong tim thay sach co ISBN: " << targetIsbn << "\n";
+        return false;
+    }
+
+    Book updated = target->data;
+    int subChoice = 0;
+
+    cout << "\n--- SUA THONG TIN SACH (ISBN: " << target->data.isbn << ") ---\n";
+    cout << "1. Sua ma ISBN\n";
+    cout << "2. Sua ten sach\n";
+    cout << "3. Sua tac gia\n";
+    cout << "4. Sua the loai\n";
+    cout << "5. Sua nam xuat ban\n";
+    cout << "6. Sua tong so luong\n";
+    cout << "0. Huy bo\n";
+    cout << "Nhap lua chon: ";
+    cin >> subChoice;
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "==> Lua chon khong hop le!\n";
+        return false;
+    }
+    cin.ignore(1000, '\n');
+
+    switch (subChoice) {
+    case 1: {
+        char newIsbn[16];
+        cout << "Nhap ma ISBN moi: ";
+        docChuoiAVL(newIsbn, sizeof(newIsbn));
+
+        if (strlen(newIsbn) == 0) {
+            cout << "==> Ma ISBN khong duoc de trong!\n";
+            return false;
+        }
+        if (strcmp(newIsbn, target->data.isbn) != 0 && findBookNode(root, newIsbn) != nullptr) {
+            cout << "==> Ma ISBN moi da ton tai tren cay AVL!\n";
+            return false;
+        }
+
+        strcpy_s(updated.isbn, sizeof(updated.isbn), newIsbn);
+        root = deleteAVL(root, targetIsbn);
+        root = insertAVL(root, updated);
+        strcpy_s(outNewIsbn, 16, newIsbn);
+        cout << "==> Da cap nhat ISBN va can bang lai cay AVL thanh cong!\n";
+        return strcmp(targetIsbn, newIsbn) != 0;
+    }
+    case 2: {
+        char buf[96];
+        cout << "Nhap ten sach moi: ";
+        docChuoiAVL(buf, sizeof(buf));
+        if (strlen(buf) > 0) {
+            strcpy_s(updated.title, sizeof(updated.title), buf);
+            target->data = updated;
+            cout << "==> Da cap nhat ten sach thanh cong!\n";
+        }
+        else {
+            cout << "==> Ten sach khong duoc de trong!\n";
+        }
+        break;
+    }
+    case 3: {
+        char buf[64];
+        cout << "Nhap tac gia moi: ";
+        docChuoiAVL(buf, sizeof(buf));
+        if (strlen(buf) > 0) {
+            strcpy_s(updated.author, sizeof(updated.author), buf);
+            target->data = updated;
+            cout << "==> Da cap nhat tac gia thanh cong!\n";
+        }
+        else {
+            cout << "==> Tac gia khong duoc de trong!\n";
+        }
+        break;
+    }
+    case 4: {
+        char buf[32];
+        cout << "Nhap the loai moi: ";
+        docChuoiAVL(buf, sizeof(buf));
+        if (strlen(buf) > 0) {
+            strcpy_s(updated.genre, sizeof(updated.genre), buf);
+            target->data = updated;
+            cout << "==> Da cap nhat the loai thanh cong!\n";
+        }
+        else {
+            cout << "==> The loai khong duoc de trong!\n";
+        }
+        break;
+    }
+    case 5: {
+        int newYear = 0;
+        cout << "Nhap nam xuat ban moi: ";
+        cin >> newYear;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "==> Nam xuat ban khong hop le!\n";
+            break;
+        }
+        cin.ignore(1000, '\n');
+        if (newYear > 0) {
+            updated.year = newYear;
+            target->data = updated;
+            cout << "==> Da cap nhat nam xuat ban thanh cong!\n";
+        }
+        else {
+            cout << "==> Nam xuat ban khong hop le!\n";
+        }
+        break;
+    }
+    case 6: {
+        int newQty = 0;
+        int borrowed = updated.quantity - updated.available;
+        cout << "Nhap tong so luong moi (>= " << borrowed << " dang duoc muon): ";
+        cin >> newQty;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "==> So luong khong hop le!\n";
+            break;
+        }
+        cin.ignore(1000, '\n');
+        if (newQty >= borrowed && newQty >= 0) {
+            updated.quantity = newQty;
+            updated.available = newQty - borrowed;
+            target->data = updated;
+            cout << "==> Da cap nhat so luong thanh cong!\n";
+        }
+        else {
+            cout << "==> So luong khong hop le!\n";
+        }
+        break;
+    }
+    case 0:
+        cout << "==> Da huy thao tac sua sach.\n";
+        break;
+    default:
+        cout << "==> Lua chon khong hop le!\n";
+        break;
+    }
+
+    return false;
 }
