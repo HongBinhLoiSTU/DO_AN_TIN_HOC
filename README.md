@@ -31,14 +31,14 @@
 - [x] File I/O
 
 ## Tuần 6
-- [ ] Mượn sách
-- [ ] Trả sách
-- [ ] Tính phạt
+- [x] Mượn sách
+- [x] Trả sách
+- [x] Tính phạt
 
 ## Tuần 7
-- [ ] Graph
-- [ ] BFS/DFS
-- [ ] Thống kê top 10
+- [x] Graph
+- [x] BFS/DFS
+- [x] Thống kê top 10
 
 ## Tuần 8
 - [ ] CTDL mới
