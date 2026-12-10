@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "ThuVien.h"
+#include <fstream>
 
 class TransactionArray {
 private:
@@ -14,4 +15,8 @@ public:
     ~TransactionArray();
     void addTransaction(Transaction t);
     void printTransactions();
+    void updateBookIsbn(const char* oldIsbn, const char* newIsbn);
+
+    void saveToFile(const std::string& filename);
+    void loadFromFile(const std::string& filename);
 };
