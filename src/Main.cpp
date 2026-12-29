@@ -4,11 +4,14 @@
 #include <windows.h>
 #include "ThuVien.h"
 #include "AVL.h"
+#include "BST.h"
 #include "Reader.h"
 #include "Loan.h"
 #include "Transaction.h"
 #include "Graph.h"
 #include "Statistics.h"
+#include "Trie.h"
+#include "Benchmark.h"
 
 using namespace std;
 
@@ -58,6 +61,7 @@ int main() {
     LoanList loanList;
     TransactionArray transHistory;
     BookGraph bookGraph;
+    BookTrie bookTrie;
 
     // --- TỰ ĐỘNG LOAD DỮ LIỆU TỪ FILE KHI MỞ APP ---
     bookRoot = loadAVLFromFile("books.dat", bookRoot);
@@ -65,6 +69,7 @@ int main() {
     loanList.loadFromFile("loans.dat");
     transHistory.loadFromFile("transactions.dat");
     bookGraph.buildFromAVL(bookRoot);
+    bookTrie.buildFromAVL(bookRoot);
 
     const double FINE_PER_DAY = 5000.0;
     const int MAX_BORROW_BOOKS = 5;
@@ -94,9 +99,13 @@ int main() {
         cout << "--- GOI Y & THONG KE (TUAN 7) ---\n";
         cout << "15. Goi y sach cung the loai (BFS / DFS)\n";
         cout << "16. Thong ke Top 10 sach & doc gia\n";
-        //////////////////////////////////////////////////////////////////////////////////////////////////////////
         cout << "17. Xuat bao cao Top 10 sach & doc gia ra file\n";
-        //////////////////////////////////////////////////////////////////////////////////////////////////////////
+        cout << "--- CTDL MOI (TUAN 8) ---\n";
+        cout << "18. Tim nhanh / Goi y ten sach (Trie Autocomplete)\n";
+        cout << "--- TOI UU & KIEM THU (TUAN 9) ---\n";
+        cout << "19. In danh muc sach theo ten A -> Z (BST)\n";
+        cout << "20. Do hieu nang 3 cap CTDL (AVL/BST, Hash, Trie)\n";
+        cout << "21. Chay kiem thu toan dien (Unit + Integration Test)\n";
         cout << "0. Thoat va Luu du lieu\n";
         cout << "Nhap lua chon: ";
 
@@ -139,6 +148,7 @@ int main() {
             b.available = b.quantity;
             bookRoot = insertAVL(bookRoot, b);
             bookGraph.buildFromAVL(bookRoot);
+            bookTrie.insert(b.title, b.isbn);
             saveAllData(bookRoot, readerTable, loanList, transHistory);
             cout << "==> Da them sach thanh cong!\n";
         }
@@ -161,6 +171,7 @@ int main() {
             }
             bookRoot = deleteAVL(bookRoot, isbn);
             bookGraph.buildFromAVL(bookRoot);
+            bookTrie.buildFromAVL(bookRoot);
             saveAllData(bookRoot, readerTable, loanList, transHistory);
             cout << "==> Da xoa sach thanh cong!\n";
         }
@@ -335,6 +346,7 @@ int main() {
                 transHistory.updateBookIsbn(isbn, newIsbn);
             }
             bookGraph.buildFromAVL(bookRoot);
+            bookTrie.buildFromAVL(bookRoot);
             saveAllData(bookRoot, readerTable, loanList, transHistory);
         }
         else if (choice == 14) {
@@ -403,12 +415,10 @@ int main() {
         else if (choice == 16) {
             printTop10BooksAndReaders(bookRoot, readerTable, loanList);
         }
-        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         else if (choice == 17) {
             char fileName[260];
             cout << "Nhap ten file bao cao (vi du: bao_cao_top10.txt): ";
-            cin.ignore();
-            cin.getline(fileName, sizeof(fileName));
+            docChuoi(fileName, sizeof(fileName));
             if (strlen(fileName) == 0) {
                 strcpy_s(fileName, sizeof(fileName), "bao_cao_top10.txt");
             }
@@ -419,18 +429,41 @@ int main() {
             else {
                 cout << "==> Loi: Khong mo duoc file de ghi!\n";
             }
+        }
+        else if (choice == 18) {
+            char prefix[96];
+            cout << "Nhap tu khoa bat dau ten sach (VD: Lap, Kinh te...): ";
+            docChuoi(prefix, sizeof(prefix));
+            bookTrie.autocomplete(prefix, bookRoot, 10);
+        }
+        else if (choice == 19) {
+            cout << "\n--- DANH MUC SACH SAP XEP THEO TEN (BST IN-ORDER) ---\n";
+            if (bookRoot == nullptr) {
+                cout << "(Trong)\n";
             }
-        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+            else {
+                BSTNode* bstRoot = buildBSTFromAVL(bookRoot);
+                inorderBSTByTitle(bstRoot);
+                freeBST(bstRoot);
+            }
+        }
+        else if (choice == 20) {
+            runPerformanceBenchmark();
+        }
+        else if (choice == 21) {
+            runComprehensiveTests();
+        }
         else if (choice == 0) {
             saveAllData(bookRoot, readerTable, loanList, transHistory);
             bookGraph.clear();
+            bookTrie.clear();
             freeAVL(bookRoot);
             bookRoot = nullptr;
 
             cout << "==> Da luu tat ca du lieu xuong file thanh cong. Tam biet!\n";
         }
         else {
-            cout << "==> Lua chon khong hop le, vui long chon tu 0 den 16!\n";
+            cout << "==> Lua chon khong hop le, vui long chon tu 0 den 21!\n";
         }
     } while (choice != 0);
 
