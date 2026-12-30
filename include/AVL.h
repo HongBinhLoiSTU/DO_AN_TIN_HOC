@@ -29,6 +29,10 @@ AVLNode* findBookNode(AVLNode* root, const char* isbn);
 // Sửa thông tin sách theo ISBN (trả về true nếu có đổi ISBN để đồng bộ)
 bool editBookAVL(AVLNode*& root, const char* targetIsbn, char outNewIsbn[16]);
 
-// Nguyên mẫu hàm file I/O
+// Nguyên mẫu hàm file I/O nhị phân
 void saveAVLToFile(AVLNode* root, std::ofstream& outFile);
 AVLNode* loadAVLFromFile(const std::string& filename, AVLNode* root);
+
+// Import / Export danh mục sách ra file văn bản (.txt)
+bool exportBooksToText(AVLNode* root, const char* filename);
+int importBooksFromText(AVLNode*& root, const char* filename);
