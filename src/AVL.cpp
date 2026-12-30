@@ -2,6 +2,7 @@
 #include <iostream>
 #include <cstring>
 #include <algorithm>
+#include <cstdlib>
 
 using namespace std;
 
@@ -355,4 +356,80 @@ bool editBookAVL(AVLNode*& root, const char* targetIsbn, char outNewIsbn[16]) {
     }
 
     return false;
+}
+
+static void exportInOrderText(AVLNode* root, std::ofstream& fout) {
+    if (root == nullptr) return;
+    exportInOrderText(root->left, fout);
+    fout << root->data.isbn << "|"
+        << root->data.title << "|"
+        << root->data.author << "|"
+        << root->data.genre << "|"
+        << root->data.year << "|"
+        << root->data.quantity << "|"
+        << root->data.available << "\n";
+    exportInOrderText(root->right, fout);
+}
+
+bool exportBooksToText(AVLNode* root, const char* filename) {
+    std::ofstream fout(filename, std::ios::out);
+    if (!fout.is_open()) return false;
+    fout << "#ISBN|TenSach|TacGia|TheLoai|NamXB|TongSoLuong|ConLai\n";
+    exportInOrderText(root, fout);
+    fout.close();
+    return true;
+}
+
+int importBooksFromText(AVLNode*& root, const char* filename) {
+    std::ifstream fin(filename);
+    if (!fin.is_open()) return -1;
+
+    char line[512];
+    int importedCount = 0;
+
+    while (fin.getline(line, sizeof(line))) {
+        int len = (int)strlen(line);
+        while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == ' ' || line[len - 1] == '\t')) {
+            line[--len] = '\0';
+        }
+        if (len == 0 || line[0] == '#') continue;
+
+        char fields[7][128];
+        int fIdx = 0;
+        int cIdx = 0;
+        for (int i = 0; i <= len && fIdx < 7; i++) {
+            if (line[i] == '|' || line[i] == '\0') {
+                fields[fIdx][cIdx] = '\0';
+                fIdx++;
+                cIdx = 0;
+            }
+            else if (cIdx < 127) {
+                fields[fIdx][cIdx++] = line[i];
+            }
+        }
+
+        if (fIdx < 6) continue;
+        if (strlen(fields[0]) == 0 || searchAVL(root, fields[0]) != nullptr) continue;
+
+        int year = atoi(fields[4]);
+        int qty = atoi(fields[5]);
+        int avail = (fIdx >= 7) ? atoi(fields[6]) : qty;
+        if (year <= 0 || qty <= 0) continue;
+        if (avail < 0 || avail > qty) avail = qty;
+
+        Book b;
+        strcpy_s(b.isbn, sizeof(b.isbn), fields[0]);
+        strcpy_s(b.title, sizeof(b.title), fields[1]);
+        strcpy_s(b.author, sizeof(b.author), fields[2]);
+        strcpy_s(b.genre, sizeof(b.genre), fields[3]);
+        b.year = year;
+        b.quantity = qty;
+        b.available = avail;
+
+        root = insertAVL(root, b);
+        importedCount++;
+    }
+
+    fin.close();
+    return importedCount;
 }
