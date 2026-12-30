@@ -1,0 +1,56 @@
+#ISBN|TenSach|TacGia|TheLoai|NamXB|TongSoLuong|ConLai
+ISBN001|Lap trinh C++ co ban|Tac Gia A|CNTT|2015|4|4
+ISBN002|Cau truc du lieu va Giai thuat|Tac Gia B|CNTT|2016|5|5
+ISBN003|Co so du lieu SQL|Tac Gia C|CNTT|2017|6|6
+ISBN004|Mang may tinh|Tac Gia D|CNTT|2018|7|7
+ISBN005|He dieu hanh Linux|Tac Gia E|CNTT|2019|4|4
+ISBN006|Tri tue nhan tao|Tac Gia F|CNTT|2020|5|5
+ISBN007|Lap trinh Python|Tac Gia G|CNTT|2021|6|6
+ISBN008|Kien truc may tinh|Tac Gia H|CNTT|2022|7|7
+ISBN009|Phan tich thiet ke he thong|Tac Gia I|CNTT|2023|4|4
+ISBN010|Lap trinh Web HTML CSS|Tac Gia J|CNTT|2024|5|5
+ISBN011|An toan bao mat thong tin|Tac Gia K|CNTT|2025|6|6
+ISBN012|Hoc may ung dung|Tac Gia L|CNTT|2015|7|7
+ISBN013|Lap trinh huong doi tuong|Tac Gia M|CNTT|2016|4|4
+ISBN014|Cong nghe phan mem|Tac Gia N|CNTT|2017|5|5
+ISBN015|Dien toan dam may|Tac Gia O|CNTT|2018|6|6
+ISBN016|Giai tich 1|Tac Gia P|Toan|2019|7|7
+ISBN017|Giai tich 2|Tac Gia Q|Toan|2020|4|4
+ISBN018|Dai so tuyen tinh|Tac Gia R|Toan|2021|5|5
+ISBN019|Xac suat thong ke|Tac Gia S|Toan|2022|6|6
+ISBN020|Toan roi rac|Tac Gia T|Toan|2023|7|7
+ISBN021|Phuong phap tinh|Tac Gia A|Toan|2024|4|4
+ISBN022|Toi uu hoa tuyen tinh|Tac Gia B|Toan|2025|5|5
+ISBN023|Ly thuyet do thi|Tac Gia C|Toan|2015|6|6
+ISBN024|Hinh hoc giai tich|Tac Gia D|Toan|2016|7|7
+ISBN025|Chuoi so va Phuong trinh vi phan|Tac Gia E|Toan|2017|4|4
+ISBN026|Logich hoc toan|Tac Gia F|Toan|2018|5|5
+ISBN027|Toan ung dung trong tin hoc|Tac Gia G|Toan|2019|6|6
+ISBN028|Kinh te vi mo|Tac Gia H|KinhTe|2020|7|7
+ISBN029|Kinh te vi mo nang cao|Tac Gia I|KinhTe|2021|4|4
+ISBN030|Quan tri kinh doanh|Tac Gia J|KinhTe|2022|5|5
+ISBN031|Nguyen ly ke toan|Tac Gia K|KinhTe|2023|6|6
+ISBN032|Tai chinh doanh nghiep|Tac Gia L|KinhTe|2024|7|7
+ISBN033|Marketing can ban|Tac Gia M|KinhTe|2025|4|4
+ISBN034|Kinh te luong|Tac Gia N|KinhTe|2015|5|5
+ISBN035|Quan tri nhan su|Tac Gia O|KinhTe|2016|6|6
+ISBN036|Thuong mai dien tu|Tac Gia P|KinhTe|2017|7|7
+ISBN037|Phan tich dau tu chung khoan|Tac Gia Q|KinhTe|2018|4|4
+ISBN038|Kinh te quoc te|Tac Gia R|KinhTe|2019|5|5
+ISBN039|Khoi nghiep tinh gon|Tac Gia S|KinhTe|2020|6|6
+ISBN040|Ky nang giao tiep|Tac Gia T|KyNang|2021|7|7
+ISBN041|Tu duy phan bien|Tac Gia A|KyNang|2022|4|4
+ISBN042|Quan ly thoi gian hieu qua|Tac Gia B|KyNang|2023|5|5
+ISBN043|Ky nang thuyet trinh|Tac Gia C|KyNang|2024|6|6
+ISBN044|Nghe thuat lanh dao|Tac Gia D|KyNang|2025|7|7
+ISBN045|Doc vi tam ly khach hang|Tac Gia E|KyNang|2015|4|4
+ISBN046|Ky nang lam viec nhom|Tac Gia F|KyNang|2016|5|5
+ISBN047|Dam phan thanh cong|Tac Gia G|KyNang|2017|6|6
+ISBN048|De Men phieu luu ky|Tac Gia H|VanHoc|2018|7|7
+ISBN049|Tat den|Tac Gia I|VanHoc|2019|4|4
+ISBN050|So do|Tac Gia J|VanHoc|2020|5|5
+ISBN051|Chiec thuyen ngoai xa|Tac Gia K|VanHoc|2021|6|6
+ISBN052|Vo nhat|Tac Gia L|VanHoc|2022|7|7
+ISBN053|Nhat ky trong tu|Tac Gia M|VanHoc|2023|4|4
+ISBN054|Truyen Kieu chu giai|Tac Gia N|VanHoc|2024|5|5
+ISBN055|Dat rung phuong Nam|Tac Gia O|VanHoc|2025|6|6
